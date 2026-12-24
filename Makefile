@@ -81,6 +81,19 @@ include make/*.mk
 clean:
 	$(warning 'make clean' is no longer needed in many situations, so is not supported. Use 'make -B' to force rebuild something.)
 
+.PHONY: test-lever-placement
+test-lever-placement: test/lever_placement_regression
+	./test/lever_placement_regression
+
+test/lever_placement_regression: test/lever_placement_regression.o test/main-test.o $(filter-out src/platform/main.o,$(objects))
+	$(CC) $(cflags) -o $@ $^ $(libs)
+
+test/main-test.o: src/platform/main.c
+	$(CC) $(cppflags) $(cflags) -Dmain=brogue_cli_main -c -o $@ $<
+
+test/lever_placement_regression.o: test/lever_placement_regression.c
+	$(CC) $(cppflags) $(cflags) -DDEBUG_ENABLED -Isrc/brogue -Isrc/platform -Isrc/variants -c -o $@ $<
+
 escape = $(subst ','\'',$(1))
 vars:
 	mkdir -p vars
